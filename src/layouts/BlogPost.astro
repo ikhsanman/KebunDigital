@@ -7,14 +7,34 @@ import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+interface PostNavItem {
+	id: string;
+	title: string;
+	pubDate: Date;
+}
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+type Props = CollectionEntry<'blog'>['data'] & {
+	id?: string;
+	readingTimeMinutes?: number;
+	newerPost?: PostNavItem;
+	olderPost?: PostNavItem;
+};
+
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	readingTimeMinutes,
+	newerPost,
+	olderPost,
+} = Astro.props;
 ---
 
-<html lang="en">
+<html lang="id">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={title} description={description} image={heroImage} />
 		<style>
 			.progress-bar {
 				position: fixed;
@@ -34,10 +54,18 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			}
 			.hero-image {
 				width: 100%;
+				margin: 1em 0;
 			}
 			.hero-image img {
 				display: block;
 				margin: 0 auto;
+				width: 100%;
+				max-width: 1020px;
+				height: auto;
+				max-height: 560px;
+				object-fit: contain;
+				background: var(--surface);
+				border: 1px solid var(--border);
 				border-radius: 12px;
 				box-shadow: var(--box-shadow);
 			}
@@ -51,11 +79,19 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			.title {
 				margin-bottom: 1em;
 				padding: 1em 0;
-				text-align: center;
+				text-align: left;
 				line-height: 1;
 			}
 			.title h1 {
 				margin: 0 0 0.5em 0;
+			}
+			.title .description {
+				font-family: var(--font-display);
+				font-style: italic;
+				font-size: 1.05em;
+				line-height: 1.5;
+				color: rgb(var(--gray));
+				margin: 0 0 0.75em;
 			}
 			.date {
 				margin-bottom: 0.5em;
@@ -63,6 +99,57 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			}
 			.last-updated-on {
 				font-style: italic;
+			}
+			.post-nav {
+				display: flex;
+				justify-content: space-between;
+				gap: 1em;
+				margin-top: 3em;
+				padding-top: 1.5em;
+				border-top: 1px solid rgb(var(--gray-light));
+			}
+			.post-nav-link {
+				display: flex;
+				flex-direction: column;
+				gap: 0.2em;
+				max-width: 48%;
+				text-decoration: none;
+			}
+			.post-nav-link.next {
+				margin-left: auto;
+				align-items: flex-end;
+				text-align: right;
+			}
+			.post-nav-label {
+				font-size: 0.75em;
+				letter-spacing: 0.05em;
+				text-transform: uppercase;
+				color: rgb(var(--gray));
+			}
+			.post-nav-title {
+				font-weight: 600;
+				line-height: 1.4;
+				color: rgb(var(--black));
+			}
+			.post-nav-link:hover .post-nav-title {
+				color: var(--accent);
+			}
+			.post-nav-date {
+				font-size: 0.8em;
+				color: rgb(var(--gray));
+			}
+			@media (max-width: 720px) {
+				.post-nav {
+					flex-direction: column;
+				}
+				.post-nav-link {
+					max-width: 100%;
+				}
+				.post-nav-link.next {
+					margin-left: 0;
+					align-items: flex-start;
+					text-align: left;
+				}
 			}
 		</style>
 	</head>
@@ -72,13 +159,11 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 		<Header />
 		<main>
 			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
 				<div class="prose">
 					<div class="title">
 						<div class="date">
 							<FormattedDate date={pubDate} />
+							{readingTimeMinutes && <> &bull; {readingTimeMinutes} menit baca</>}
 							{
 								updatedDate && (
 									<div class="last-updated-on">
@@ -88,9 +173,39 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 							}
 						</div>
 						<h1>{title}</h1>
+						{description && <p class="description">{description}</p>}
 						<hr />
 					</div>
-				<slot />
+				</div>
+				<div class="hero-image">
+					{heroImage && <Image width={1020} src={heroImage} alt={title} />}
+				</div>
+				<div class="prose">
+					<slot />
+				{
+					(olderPost || newerPost) && (
+						<nav class="post-nav" aria-label="Navigasi artikel">
+							{olderPost && (
+								<a class="post-nav-link prev" href={`/blog/${olderPost.id}/`}>
+									<span class="post-nav-label">&larr; Sebelumnya</span>
+									<span class="post-nav-title">{olderPost.title}</span>
+									<span class="post-nav-date">
+										<FormattedDate date={olderPost.pubDate} />
+									</span>
+								</a>
+							)}
+							{newerPost && (
+								<a class="post-nav-link next" href={`/blog/${newerPost.id}/`}>
+									<span class="post-nav-label">Berikutnya &rarr;</span>
+									<span class="post-nav-title">{newerPost.title}</span>
+									<span class="post-nav-date">
+										<FormattedDate date={newerPost.pubDate} />
+									</span>
+								</a>
+							)}
+						</nav>
+					)
+				}
 				<RelatedPosts currentPost={Astro.props} />
 			</div>
 		</article>

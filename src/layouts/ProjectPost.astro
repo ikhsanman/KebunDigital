@@ -23,9 +23,9 @@ const statusClass = {
 };
 ---
 
-<html lang="en">
+<html lang="id">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={title} description={description} image={heroImage} />
 		<style>
 			.progress-bar {
 				position: fixed;
@@ -43,10 +43,18 @@ const statusClass = {
 			}
 			.hero-image {
 				width: 100%;
+				margin: 1em 0;
 			}
 			.hero-image img {
 				display: block;
 				margin: 0 auto;
+				width: 100%;
+				max-width: 1020px;
+				height: auto;
+				max-height: 560px;
+				object-fit: contain;
+				background: var(--surface);
+				border: 1px solid var(--border);
 				border-radius: 12px;
 				box-shadow: var(--box-shadow);
 			}
@@ -60,11 +68,19 @@ const statusClass = {
 			.title {
 				margin-bottom: 1em;
 				padding: 1em 0;
-				text-align: center;
+				text-align: left;
 				line-height: 1;
 			}
 			.title h1 {
 				margin: 0 0 0.5em 0;
+			}
+			.title .description {
+				font-family: var(--font-display);
+				font-style: italic;
+				font-size: 1.05em;
+				line-height: 1.5;
+				color: rgb(var(--gray));
+				margin: 0 0 0.75em;
 			}
 			.date {
 				margin-bottom: 0.5em;
@@ -77,7 +93,7 @@ const statusClass = {
 				display: flex;
 				flex-wrap: wrap;
 				gap: 0.5em;
-				justify-content: center;
+				justify-content: flex-start;
 				margin-bottom: 1em;
 			}
 			.status {
@@ -87,22 +103,22 @@ const statusClass = {
 				font-weight: 600;
 			}
 			.status-completed {
-				background: #dcfce7;
-				color: #166534;
+				background: var(--status-completed-bg);
+				color: var(--status-completed-text);
 			}
 			.status-in-progress {
-				background: #fef9c3;
-				color: #854d0e;
+				background: var(--status-in-progress-bg);
+				color: var(--status-in-progress-text);
 			}
 			.status-on-hold {
-				background: #fee2e2;
-				color: #991b1b;
+				background: var(--status-on-hold-bg);
+				color: var(--status-on-hold-text);
 			}
 			.tags {
 				display: flex;
 				flex-wrap: wrap;
 				gap: 0.5em;
-				justify-content: center;
+				justify-content: flex-start;
 			}
 			.tag {
 				padding: 0.25em 0.75em;
@@ -118,9 +134,6 @@ const statusClass = {
 		<Header />
 		<main>
 			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
 				<div class="prose">
 					<div class="title">
 						<div class="date">
@@ -134,6 +147,7 @@ const statusClass = {
 							}
 						</div>
 						<h1>{title}</h1>
+						{description && <p class="description">{description}</p>}
 						<div class="meta">
 							<span class={`status ${statusClass[status]}`}>{statusLabel[status]}</span>
 						</div>
@@ -142,6 +156,11 @@ const statusClass = {
 						</div>
 						<hr />
 					</div>
+				</div>
+				<div class="hero-image">
+					{heroImage && <Image width={1020} src={heroImage} alt={title} />}
+				</div>
+				<div class="prose">
 					<slot />
 				</div>
 			</article>

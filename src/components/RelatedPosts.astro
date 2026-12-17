@@ -8,10 +8,12 @@ const allPosts = (await getCollection('blog'))
 	.filter((post) => post.id !== currentPost.id)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
+const currentTags: string[] = currentPost?.data?.tags ?? currentPost?.tags ?? [];
+
 const related = allPosts
 	.map((post) => ({
 		post,
-		score: post.data.tags.filter((tag) => currentPost.data.tags.includes(tag)).length,
+		score: post.data.tags.filter((tag) => currentTags.includes(tag)).length,
 	}))
 	.filter((item) => item.score > 0)
 	.sort((a, b) => b.score - a.score)

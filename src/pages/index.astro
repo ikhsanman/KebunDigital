@@ -1,16 +1,169 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import PostCard from '../components/PostCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import myImage from '../assets/index-pic.jpg';
+
+const latestPosts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
+
+const latestProjects = (await getCollection('projects'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 3);
+
+const statusLabel = {
+	completed: 'Selesai',
+	'in-progress': 'Dalam Pengembangan',
+	'on-hold': 'Ditunda',
+};
+
+const statusClass = {
+	completed: 'status-completed',
+	'in-progress': 'status-in-progress',
+	'on-hold': 'status-on-hold',
+};
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="id">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			main {
+				width: 960px;
+			}
+			.section {
+				margin-top: 3em;
+			}
+			.section-header {
+				display: flex;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 1em;
+				margin-bottom: 1em;
+			}
+			.section-header h2 {
+				margin: 0;
+			}
+			.view-all {
+				font-size: 0.85em;
+				text-decoration: none;
+				white-space: nowrap;
+			}
+			.view-all:hover {
+				text-decoration: underline;
+			}
+			.card-grid {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 1.5rem;
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.card-grid li {
+				display: flex;
+			}
+			.card {
+				display: flex;
+				flex-direction: column;
+				width: 100%;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: var(--radius);
+				overflow: hidden;
+				box-shadow: var(--box-shadow);
+				text-decoration: none;
+				color: inherit;
+				transition: transform 0.2s ease;
+			}
+			.card:hover {
+				transform: translateY(-4px);
+			}
+			.card img {
+				display: block;
+				width: 100%;
+				height: 180px;
+				object-fit: cover;
+				border-radius: 0;
+			}
+			.card-body {
+				display: flex;
+				flex: 1;
+				flex-direction: column;
+				gap: 0.4em;
+				padding: 1em;
+			}
+			.card-body h3 {
+				font-size: 1.1em;
+				margin: 0;
+				line-height: 1.3;
+			}
+			.card:hover h3 {
+				color: var(--accent);
+			}
+			.date {
+				margin: 0;
+				color: rgb(var(--gray));
+				font-size: 0.8em;
+			}
+			.description {
+				margin: 0;
+				color: rgb(var(--gray-dark));
+				font-size: 0.85em;
+				line-height: 1.5;
+				display: -webkit-box;
+				-webkit-line-clamp: 3;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+			.meta {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5em;
+				margin-top: auto;
+				padding-top: 0.5em;
+			}
+			.status {
+				padding: 0.25em 0.75em;
+				border-radius: 999px;
+				font-size: 0.75em;
+				font-weight: 600;
+			}
+			.status-completed {
+				background: var(--status-completed-bg);
+				color: var(--status-completed-text);
+			}
+			.status-in-progress {
+				background: var(--status-in-progress-bg);
+				color: var(--status-in-progress-text);
+			}
+			.status-on-hold {
+				background: var(--status-on-hold-bg);
+				color: var(--status-on-hold-text);
+			}
+			.tag {
+				padding: 0.25em 0.75em;
+				background: rgb(var(--gray-light));
+				border-radius: 999px;
+				font-size: 0.75em;
+				color: rgb(var(--gray-dark));
+			}
+			.empty {
+				color: rgb(var(--gray));
+			}
+			@media (max-width: 720px) {
+				.card-grid {
+					grid-template-columns: 1fr;
+				}
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
@@ -18,11 +171,75 @@ import myImage from '../assets/index-pic.jpg';
 			<h1>Halo, Manusia dan Alam!</h1>
 			<Image src={myImage} alt="Rahsan" />
 			<p>
-				Selamat datang di blog pribadi Gua. Nantinya blog ini akan diisi dengan berbagai tulisan-tulisan tentang apa aja yang gua suka, bisa jadi tentang opini-opini gua mengenai hobi, teknologi, politik, dan lain-lain.
+				Selamat datang di blog pribadiku. Nantinya blog ini akan diisi dengan berbagai tulisan-tulisan tentang apa aja yang aku suka, bisa jadi tentang opini-opiniku mengenai hobi, teknologi, politik, dan lain-lain.
 			</p>
 			<p>
-				Pada akhirnya ini akan jadi semacam taman dari pikiran Gua yang bisa kalian baca kapan aja.
+				Pada akhirnya ini akan jadi semacam taman dari pikiranku yang bisa kalian baca kapan aja.
 			</p>
+
+			<section class="section" aria-labelledby="latest-blog-heading">
+				<div class="section-header">
+					<h2 id="latest-blog-heading">Artikel Terbaru</h2>
+					<a class="view-all" href="/blog/">Lihat semua artikel &rarr;</a>
+				</div>
+				{
+					latestPosts.length > 0 ? (
+						<ul class="card-grid">
+							{latestPosts.map((post) => (
+								<li>
+									<PostCard post={post} />
+								</li>
+							))}
+						</ul>
+					) : (
+						<p class="empty">Belum ada artikel.</p>
+					)
+				}
+			</section>
+
+			<section class="section" aria-labelledby="latest-projects-heading">
+				<div class="section-header">
+					<h2 id="latest-projects-heading">Proyek Terbaru</h2>
+					<a class="view-all" href="/projects/">Lihat semua proyek &rarr;</a>
+				</div>
+				{
+					latestProjects.length > 0 ? (
+						<ul class="card-grid">
+							{latestProjects.map((project) => (
+								<li>
+									<a class="card" href={`/projects/${project.id}/`}>
+										{project.data.heroImage && (
+											<Image
+												width={720}
+												height={360}
+												src={project.data.heroImage}
+												alt={project.data.title}
+											/>
+										)}
+										<div class="card-body">
+											<h3>{project.data.title}</h3>
+											<p class="date">
+												<FormattedDate date={project.data.pubDate} />
+											</p>
+											<p class="description">{project.data.description}</p>
+											<div class="meta">
+												<span class={`status ${statusClass[project.data.status]}`}>
+													{statusLabel[project.data.status]}
+												</span>
+												{project.data.tags.map((tag) => (
+													<span class="tag">{tag}</span>
+												))}
+											</div>
+										</div>
+									</a>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p class="empty">Belum ada proyek.</p>
+					)
+				}
+			</section>
 		</main>
 		<Footer />
 	</body>

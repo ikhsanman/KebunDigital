@@ -1,0 +1,140 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PostCard from './PostCard.astro';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+}
+
+const { posts } = Astro.props;
+
+const searchableDate = (date: Date) =>
+	[
+		date.toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' }),
+		date.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' }),
+	].join(' ');
+---
+
+<div class="search-container">
+	<input
+		id="blog-search-input"
+		type="search"
+		class="search-input"
+		placeholder="Cari artikel..."
+		aria-label="Cari artikel"
+	/>
+</div>
+<p id="blog-search-count" class="search-count" style="display: none;"></p>
+<ul id="blog-search-results" class="search-results" style="display: none;"></ul>
+<p id="blog-search-no-results" class="no-results" style="display: none;">
+	Tidak ada artikel yang ditemukan.
+</p>
+<ul id="blog-search-source" style="display: none;" aria-hidden="true">
+	{
+		posts.map((post) => (
+			<li
+				data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')} ${searchableDate(post.data.pubDate)}`.toLowerCase()}
+			>
+				<PostCard post={post} />
+			</li>
+		))
+	}
+</ul>
+
+<script>
+	const searchInput = document.getElementById('blog-search-input');
+	const resultsList = document.getElementById('blog-search-results');
+	const sourceItems = Array.from(document.querySelectorAll('#blog-search-source > li'));
+	const noResults = document.getElementById('blog-search-no-results');
+	const searchCount = document.getElementById('blog-search-count');
+	const postList = document.getElementById('post-list');
+	const pagination = document.querySelector('.pagination');
+
+	searchInput?.addEventListener('input', () => {
+		const rawQuery = searchInput.value.trim();
+		const query = rawQuery.toLowerCase();
+
+		if (!query) {
+			if (resultsList) {
+				resultsList.innerHTML = '';
+				resultsList.style.display = 'none';
+			}
+			if (noResults) noResults.style.display = 'none';
+			if (searchCount) {
+				searchCount.style.display = 'none';
+				searchCount.textContent = '';
+			}
+			if (postList) postList.style.display = '';
+			if (pagination instanceof HTMLElement) pagination.style.display = '';
+			return;
+		}
+
+		const matches = sourceItems.filter((item) =>
+			(item.getAttribute('data-search') ?? '').includes(query),
+		);
+
+		if (resultsList) {
+			resultsList.innerHTML = '';
+			matches.forEach((item) => resultsList.appendChild(item.cloneNode(true)));
+			resultsList.style.display = matches.length > 0 ? '' : 'none';
+		}
+		if (postList) postList.style.display = 'none';
+		if (pagination instanceof HTMLElement) pagination.style.display = 'none';
+		if (noResults) noResults.style.display = matches.length === 0 ? '' : 'none';
+		if (searchCount) {
+			searchCount.textContent = `${matches.length} hasil untuk "${rawQuery}"`;
+			searchCount.style.display = matches.length > 0 ? '' : 'none';
+		}
+	});
+</script>
+
+<style>
+	.search-container {
+		margin-bottom: 2em;
+		display: flex;
+		justify-content: center;
+	}
+	.search-input {
+		width: 100%;
+		max-width: 400px;
+		padding: 0.75em 1em;
+		font-size: 1em;
+		border: 2px solid var(--border);
+		border-radius: 999px;
+		background: var(--surface);
+		color: rgb(var(--gray-dark));
+		outline: none;
+		transition: border-color 0.2s ease;
+	}
+	.search-input:focus {
+		border-color: var(--accent);
+	}
+	.search-count {
+		margin: 0 0 1.5em;
+		text-align: center;
+		color: rgb(var(--gray));
+		font-size: 0.9em;
+	}
+	.no-results {
+		text-align: center;
+		color: rgb(var(--gray));
+		padding: 2em 0;
+	}
+	.search-results {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1.5rem;
+		list-style-type: none;
+		margin: 0 0 2em;
+		padding: 0;
+	}
+	.search-results li {
+		display: flex;
+	}
+	@media (max-width: 720px) {
+		.search-results {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+	}
+</style>

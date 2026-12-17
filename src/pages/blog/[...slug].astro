@@ -13,8 +13,33 @@ type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
 const { Content } = await render(post);
+
+const allPosts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const index = allPosts.findIndex((item) => item.id === post.id);
+const newerPost = index > 0 ? allPosts[index - 1] : undefined;
+const olderPost =
+	index >= 0 && index < allPosts.length - 1 ? allPosts[index + 1] : undefined;
+
+const wordCount = (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
 ---
 
-<BlogPost {...post.data}>
+<BlogPost
+	{...post.data}
+	id={post.id}
+	readingTimeMinutes={readingTimeMinutes}
+	newerPost={
+		newerPost
+			? { id: newerPost.id, title: newerPost.data.title, pubDate: newerPost.data.pubDate }
+			: undefined
+	}
+	olderPost={
+		olderPost
+			? { id: olderPost.id, title: olderPost.data.title, pubDate: olderPost.data.pubDate }
+			: undefined
+	}
+>
 	<Content />
 </BlogPost>
