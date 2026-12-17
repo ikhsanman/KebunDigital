@@ -7,7 +7,7 @@ import PostCard from '../components/PostCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import myImage from '../assets/index-pic.jpg';
+import myImage from '../assets/100_2877.jpg';
 
 const latestPosts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())

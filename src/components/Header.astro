@@ -98,6 +98,8 @@ import HeaderLink from './HeaderLink.astro';
 		background: none;
 		border: none;
 		cursor: pointer;
+		min-width: 44px;
+		min-height: 44px;
 		padding: 0.5em;
 		color: var(--black);
 		display: flex;
@@ -114,8 +116,31 @@ import HeaderLink from './HeaderLink.astro';
 		display: none;
 	}
 	@media (max-width: 720px) {
-		.social-links {
+		.social-links a {
 			display: none;
+		}
+	}
+	@media (max-width: 560px) {
+		nav {
+			flex-wrap: wrap;
+			padding: 0.35em 0;
+		}
+		h2 {
+			order: 1;
+		}
+		.social-links {
+			order: 2;
+			margin-left: auto;
+		}
+		.internal-links {
+			order: 3;
+			flex-basis: 100%;
+			display: flex;
+			justify-content: center;
+		}
+		nav a {
+			padding-top: 0.5em;
+			padding-bottom: 0.5em;
 		}
 	}
 </style>
